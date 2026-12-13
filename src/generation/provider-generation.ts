@@ -37,7 +37,12 @@ async function pollinationsRequest(path: string, apiKey: string, init?: RequestI
 }
 
 export async function submitWithDefaultProvider(plane: GenerationPlane): Promise<QueuedGeneration | null> {
-  const key = await getDefaultProviderKey();
+  let key;
+  try { key = await getDefaultProviderKey(); }
+  catch (error) {
+    if (error instanceof Error && error.message.includes("UPSTASH_REDIS_REST_URL")) return null;
+    throw error;
+  }
   if (!key) return null;
   if (key.provider !== "pollinations") {
     throw new Error(`The selected default provider (${key.provider}) does not have a generation adapter connected yet. Choose Pollinations as the default provider or use the original platform key.`);
