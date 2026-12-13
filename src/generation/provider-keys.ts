@@ -97,6 +97,14 @@ async function writeKeys(sessionId: string, keys: SavedKey[]) {
   await redis("set", storageKey(sessionId), encrypt(keys, sessionId));
 }
 
+
+export async function getDefaultProviderKey() {
+  const keys = await readKeys(await session());
+  const key = keys.find((item) => item.isDefault) ?? keys[0];
+  if (!key) return null;
+  return { id: key.id, provider: key.provider, apiKey: key.apiKey, baseUrl: key.baseUrl, modelId: key.modelId };
+}
+
 export async function listProviderKeys() {
   const keys = await readKeys(await session());
   return keys.map(({ apiKey, ...key }) => ({
