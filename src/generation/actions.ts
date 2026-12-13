@@ -16,6 +16,7 @@ import { createPlatformClient } from "./platform";
 import type { StatusResult } from "./platform";
 import { toPlatform } from "./to-platform";
 import { getProviderGenerationStatus, submitWithDefaultProvider } from "./provider-generation";
+import { getDefaultProviderKey } from "./provider-keys";
 
 export async function savePlatformCredentials(data: unknown) {
   const { apiKey } = parseCredentialInput(data);
@@ -30,6 +31,10 @@ export async function clearPlatformCredentials() {
 
 export async function hasPlatformCredentials() {
   return (await readStoredCredentials()) !== null;
+}
+
+export async function hasAnyGenerationCredentials() {
+  return (await readStoredCredentials()) !== null || (await getDefaultProviderKey()) !== null;
 }
 
 export async function submitGeneration(plane: GenerationPlane) {
