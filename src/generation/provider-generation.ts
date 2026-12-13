@@ -48,7 +48,7 @@ export async function submitWithDefaultProvider(plane: GenerationPlane): Promise
     throw new Error(`The selected default provider (${key.provider}) does not have a generation adapter connected yet. Choose Pollinations as the default provider or use the original platform key.`);
   }
   if (!key.modelId) {
-    throw new Error("Add Pollinations model IDs in Providers: image=MODEL_ID;video=MODEL_ID.");
+    throw new Error("Add Pollinations model IDs in Providers using image=YOUR_IMAGE_MODEL;video=YOUR_VIDEO_MODEL. Copy exact IDs from the Pollinations live model catalog.");
   }
   const prompt = plane.prompt.text.trim();
   const surface = getModel(plane.model).surface;
