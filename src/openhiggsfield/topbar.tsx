@@ -18,12 +18,14 @@ export function Topbar({
   busy,
   keyConfigured,
   onKeys,
+  onProviderKeys,
 }: {
   view: GalleryView;
   onView: (next: GalleryView) => void;
   busy: boolean;
   keyConfigured: boolean;
   onKeys: () => void;
+  onProviderKeys: () => void;
 }) {
   const tabsRef = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
@@ -136,6 +138,10 @@ export function Topbar({
           <KeyIcon />
           <span className="ohf-key-text">{keyConfigured ? "Your key" : "Add key"}</span>
           <span className="ohf-lamp" />
+        </button>
+        <button type="button" className="ohf-key" onClick={onProviderKeys} aria-label="Manage provider API keys" title="Manage provider API keys">
+          <KeyIcon />
+          <span className="ohf-key-text">Providers</span>
         </button>
       </div>
     </div>
