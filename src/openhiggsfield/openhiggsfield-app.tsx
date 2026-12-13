@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { hasPlatformCredentials, submitGeneration } from "@/generation/actions";
+import { hasAnyGenerationCredentials, submitGeneration } from "@/generation/actions";
 import { MissingCredentialsError } from "@/generation/credentials";
 import { MODELS, getModel } from "@/generation/catalog";
 import type { Surface } from "@/generation/catalog";
@@ -17,6 +17,7 @@ import { GRAIN_URI, artFor } from "./artwork";
 import { Composer } from "./composer";
 import { fileNameFor, saveFile } from "./download";
 import { KeyModal } from "./key-modal";
+import { ProviderKeysModal } from "./provider-keys-modal";
 import {
   CROSS_VIEWS,
   countSetting,
@@ -181,6 +182,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
   const [saving, setSaving] = useState<SaveProgress | null>(null);
   const [keyConfigured, setKeyConfigured] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [providerKeysOpen, setProviderKeysOpen] = useState(false);
 
   const galleryRef = useRef<HTMLDivElement>(null);
   const rangeAnchor = useRef<number | null>(null);
@@ -221,7 +223,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
   }, [historyLoaded, history]);
 
   useEffect(() => {
-    void hasPlatformCredentials().then((ready) => {
+    void hasAnyGenerationCredentials().then((ready) => {
       setKeyConfigured(ready);
       if (!ready) setKeysOpen(true);
     });
@@ -630,6 +632,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
             busy={busy}
             keyConfigured={keyConfigured}
             onKeys={openKeys}
+            onProviderKeys={() => setProviderKeysOpen(true)}
           />
 
           <Gallery
@@ -697,6 +700,7 @@ export function OpenHiggsfieldApp({ fontClassName = "" }: { fontClassName?: stri
             }}
           />
         )}
+        {providerKeysOpen && <ProviderKeysModal onClose={() => setProviderKeysOpen(false)} />}
         {keysOpen && (
           <KeyModal
             configured={keyConfigured}

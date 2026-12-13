@@ -3734,3 +3734,136 @@ a.ohf-btn-solid {
     display: none;
   }
 }
+
+
+.ohf-provider-dialog[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  width: min(620px, calc(100vw - 28px));
+  max-height: min(88dvh, 900px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--tx);
+  background: var(--s1);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  box-shadow: var(--shadow-3);
+}
+.ohf-provider-dialog[open]::backdrop { background: rgba(0,0,0,.78); }
+.ohf-provider-dialog .ohf-dialog-panel { width: 100%; max-height: none; overflow: visible; }
+.ohf-provider-dialog .ohf-keys-form { display: grid; gap: 12px; }
+.ohf-provider-dialog .ohf-field { display: grid; gap: 6px; }
+.ohf-provider-dialog .ohf-input { width: 100%; min-height: 42px; }
+.ohf-provider-list { display: grid; gap: 10px; margin-top: 22px; }
+.ohf-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--line-2); border-radius: 10px; }
+.ohf-provider-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.ohf-provider-row strong { font-size: 13px; }
+@media (max-width: 520px) {
+  .ohf-provider-dialog[open] { width: calc(100vw - 20px); max-height: 92dvh; }
+  .ohf-provider-row { align-items: flex-start; flex-direction: column; }
+}
+
+
+/* ---------- multi-provider key manager ---------- */
+.ohf-provider-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.76);
+  color: var(--tx);
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+}
+.ohf-provider-dialog::backdrop { background: rgba(0, 0, 0, 0.76); }
+.ohf-provider-dialog .ohf-keys-panel {
+  width: min(620px, 100%);
+  max-height: min(88dvh, 900px);
+  overflow-y: auto;
+  background: var(--s1);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  padding: clamp(18px, 4vw, 28px);
+  box-shadow: var(--shadow-3);
+}
+.ohf-provider-dialog .ohf-keys-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.ohf-provider-dialog .ohf-keys-title { font-size: 20px; font-weight: 650; }
+.ohf-provider-dialog .ohf-keys-copy { color: var(--tx3); font-size: 12px; margin-top: 5px; }
+.ohf-provider-dialog .ohf-keys-form { display: grid; gap: 14px; }
+.ohf-provider-dialog .ohf-field { display: grid; gap: 7px; }
+.ohf-provider-dialog .ohf-field-label { color: var(--tx2); font-size: 12px; font-weight: 600; }
+.ohf-provider-dialog .ohf-input {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: var(--rail);
+  color: var(--tx);
+  outline-offset: 2px;
+}
+.ohf-provider-dialog .ohf-input--mono { font-family: ui-monospace, monospace; }
+.ohf-provider-dialog .ohf-keys-actions,
+.ohf-provider-dialog .ohf-provider-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.ohf-provider-dialog .ohf-keys-actions { justify-content: flex-end; margin-top: 4px; }
+.ohf-provider-dialog .ohf-keys-save,
+.ohf-provider-dialog .ohf-btn-quiet {
+  min-height: 34px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ohf-provider-dialog .ohf-keys-save { background: var(--accent); color: var(--accent-ink); }
+.ohf-provider-dialog .ohf-btn-quiet { background: var(--s2); color: var(--tx); }
+.ohf-provider-dialog button:disabled { opacity: .5; }
+.ohf-provider-dialog .ohf-provider-list { display: grid; gap: 10px; margin-top: 24px; }
+.ohf-provider-dialog .ohf-provider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--rail);
+}
+.ohf-provider-dialog .ohf-provider-info { min-width: 0; }
+.ohf-provider-dialog .ohf-provider-info strong { font-size: 13px; }
+.ohf-provider-dialog .ohf-provider-info .ohf-keys-copy { overflow-wrap: anywhere; }
+.ohf-provider-dialog .ohf-provider-default {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.ohf-provider-dialog .ohf-alert { padding: 9px 11px; border: 1px solid var(--line-2); border-radius: 8px; }
+@media (max-width: 560px) {
+  .ohf-provider-dialog { padding: 10px; }
+  .ohf-provider-dialog .ohf-provider-row { align-items: flex-start; flex-direction: column; }
+  .ohf-provider-dialog .ohf-provider-actions { width: 100%; }
+}

@@ -113,9 +113,18 @@ Open the studio, press **Add key**, and paste your platform key as `id:secret`.
 ### Environment
 
 ```bash
-HF_API_BASE_URL=                      # generation API origin, server only
+HF_API_BASE_URL=                      # existing Higgsfield-compatible API origin
 OPEN_HIGGSFIELD_READ_WRITE_TOKEN=     # Vercel Blob read-write token
+UPSTASH_REDIS_REST_URL=               # Upstash Redis REST URL, for provider-key storage
+UPSTASH_REDIS_REST_TOKEN=             # Upstash Redis REST token; keep secret
+PROVIDER_KEYS_ENCRYPTION_SECRET=      # random secret, at least 32 characters; server only
 ```
+
+Provider key management is being added separately from the existing Higgsfield
+generation endpoint. The key manager can store and validate provider credentials;
+a provider must also have a compatible generation adapter before its key can
+generate media. Never put provider secrets in client-side environment variables
+or commit them to the repository.
 
 ### Commands
 
