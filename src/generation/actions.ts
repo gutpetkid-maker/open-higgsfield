@@ -15,6 +15,7 @@ import {
 import { createPlatformClient } from "./platform";
 import type { StatusResult } from "./platform";
 import { toPlatform } from "./to-platform";
+import { getProviderGenerationStatus, submitWithDefaultProvider } from "./provider-generation";
 
 export async function savePlatformCredentials(data: unknown) {
   const { apiKey } = parseCredentialInput(data);
@@ -32,6 +33,8 @@ export async function hasPlatformCredentials() {
 }
 
 export async function submitGeneration(plane: GenerationPlane) {
+  const providerQueued = await submitWithDefaultProvider(plane);
+  if (providerQueued) return providerQueued;
   const model = getModel(plane.model);
   const parsed: GenerationPlane = {
     ...plane,
@@ -51,6 +54,8 @@ export async function getGenerationStatuses(data: unknown): Promise<StatusResult
   return Promise.all(
     requestIds.map(async (requestId): Promise<StatusResult> => {
       try {
+        const providerStatus = await getProviderGenerationStatus(requestId);
+        if (providerStatus) return { requestId, status: providerStatus };
         return { requestId, status: await client.status(requestId) };
       } catch (caught) {
         return { requestId, error: caught instanceof Error ? caught.message : String(caught) };
