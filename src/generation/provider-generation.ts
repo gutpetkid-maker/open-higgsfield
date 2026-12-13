@@ -37,7 +37,7 @@ async function pollinationsRequest(path: string, apiKey: string, init?: RequestI
 }
 
 export async function submitWithDefaultProvider(plane: GenerationPlane): Promise<QueuedGeneration | null> {
-  let key;
+  let key: Awaited<ReturnType<typeof getDefaultProviderKey>>;
   try { key = await getDefaultProviderKey(); }
   catch (error) {
     if (error instanceof Error && error.message.includes("UPSTASH_REDIS_REST_URL")) return null;
