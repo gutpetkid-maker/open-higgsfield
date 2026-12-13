@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { deleteProviderKey, listProviderKeys, PROVIDERS, saveProviderKey, setDefaultProviderKey, testProviderKey } from "@/generation/provider-keys";
+import { deleteProviderKey, listProviderKeys, saveProviderKey, setDefaultProviderKey, testProviderKey } from "@/generation/provider-keys";
+import { PROVIDERS } from "@/generation/provider-constants";
 import { CloseIcon } from "./icons";
 
 type KeyRow = Awaited<ReturnType<typeof listProviderKeys>>[number];
