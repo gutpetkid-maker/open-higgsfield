@@ -50,12 +50,12 @@ export async function submitGeneration(plane: GenerationPlane) {
     genuinely parallel. */
 export async function getGenerationStatuses(data: unknown): Promise<StatusResult[]> {
   const requestIds = parseRequestIds(data);
-  const client = createPlatformClient(await readCredentials());
   return Promise.all(
     requestIds.map(async (requestId): Promise<StatusResult> => {
       try {
         const providerStatus = await getProviderGenerationStatus(requestId);
         if (providerStatus) return { requestId, status: providerStatus };
+        const client = createPlatformClient(await readCredentials());
         return { requestId, status: await client.status(requestId) };
       } catch (caught) {
         return { requestId, error: caught instanceof Error ? caught.message : String(caught) };
