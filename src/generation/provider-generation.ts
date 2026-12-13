@@ -43,11 +43,14 @@ export async function submitWithDefaultProvider(plane: GenerationPlane): Promise
     throw new Error(`The selected default provider (${key.provider}) does not have a generation adapter connected yet. Choose Pollinations as the default provider or use the original platform key.`);
   }
   if (!key.modelId) {
-    throw new Error("Add a Pollinations model ID in Providers first. Example image model: openai; video model: google/veo-3.1-fast.");
+    throw new Error("Add Pollinations model IDs in Providers: image=MODEL_ID;video=MODEL_ID.");
   }
   const prompt = plane.prompt.text.trim();
   const surface = getModel(plane.model).surface;
-  const params = new URLSearchParams({ model: key.modelId });
+  const modelConfig = Object.fromEntries(key.modelId.split(";").map((part) => part.split("=", 2).map((value) => value.trim())));
+  const selectedModel = modelConfig[surface] || key.modelId;
+  if (!selectedModel || selectedModel.includes("=") || selectedModel.includes(";")) throw new Error("Invalid Pollinations model ID. Use image=...;video=... format.");
+  const params = new URLSearchParams({ model: selectedModel });
   if (surface === "video") {
     const duration = Number(plane.settings.duration ?? 5);
     params.set("duration", String(Number.isFinite(duration) ? Math.min(15, Math.max(1, duration)) : 5));
