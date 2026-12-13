@@ -23,6 +23,7 @@ type SavedKey = {
   baseUrl: string;
   modelId: string;
   createdAt: number;
+  isDefault?: boolean;
 };
 
 function redisConfig() {
@@ -111,17 +112,37 @@ export async function saveProviderKey(input: unknown) {
   if (provider === "custom" && (!baseUrl || !/^https:\/\//i.test(baseUrl))) throw new Error("Custom provider needs an HTTPS Base URL.");
   const sessionId = await session();
   const keys = await readKeys(sessionId);
+  const requestedId = typeof data.id === "string" ? data.id : "";
+  if (requestedId && !/^[a-f0-9]{24}$/.test(requestedId)) throw new Error("Invalid key selection.");
+  if (requestedId) {
+    const index = keys.findIndex((key) => key.id === requestedId);
+    if (index < 0) throw new Error("Key not found.");
+    const previous = keys[index]!;
+    keys[index] = { ...previous, provider: provider as ProviderId, label, apiKey, baseUrl, modelId };
+    await writeKeys(sessionId, keys);
+    return { id: requestedId };
+  }
   const id = randomBytes(12).toString("hex");
-  keys.unshift({ id, provider: provider as ProviderId, label, apiKey, baseUrl, modelId, createdAt: Date.now() });
+  keys.unshift({ id, provider: provider as ProviderId, label, apiKey, baseUrl, modelId, createdAt: Date.now(), isDefault: keys.length === 0 });
   await writeKeys(sessionId, keys.slice(0, 30));
   return { id };
+}
+
+export async function setDefaultProviderKey(id: string) {
+  if (typeof id !== "string" || !/^[a-f0-9]{24}$/.test(id)) throw new Error("Invalid key selection.");
+  const sessionId = await session();
+  const keys = await readKeys(sessionId);
+  if (!keys.some((key) => key.id === id)) throw new Error("Key not found.");
+  await writeKeys(sessionId, keys.map((key) => ({ ...key, isDefault: key.id === id })));
 }
 
 export async function deleteProviderKey(id: string) {
   if (typeof id !== "string" || !/^[a-f0-9]{24}$/.test(id)) throw new Error("Invalid key selection.");
   const sessionId = await session();
   const keys = await readKeys(sessionId);
-  await writeKeys(sessionId, keys.filter((key) => key.id !== id));
+  const remaining = keys.filter((key) => key.id !== id);
+  if (keys.some((key) => key.id === id && key.isDefault) && remaining[0]) remaining[0].isDefault = true;
+  await writeKeys(sessionId, remaining);
 }
 
 export async function testProviderKey(id: string) {
