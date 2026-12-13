@@ -104,15 +104,19 @@ export async function saveProviderKey(input: unknown) {
   const data = input as Record<string, unknown>;
   const provider = data.provider;
   if (!PROVIDERS.some((item) => item.id === provider)) throw new Error("Choose a supported provider.");
-  const apiKey = typeof data.apiKey === "string" ? data.apiKey.trim() : "";
+  const suppliedApiKey = typeof data.apiKey === "string" ? data.apiKey.trim() : "";
+  const requestedId = typeof data.id === "string" ? data.id : "";
+  const sessionId = await session();
+  const keys = await readKeys(sessionId);
+  const existing = requestedId ? keys.find((key) => key.id === requestedId) : undefined;
+  if (requestedId && !existing) throw new Error("Key not found.");
+  const apiKey = suppliedApiKey || existing?.apiKey || "";
   if (!apiKey) throw new Error("Enter an API key.");
   const label = typeof data.label === "string" && data.label.trim() ? data.label.trim().slice(0, 48) : "My key";
   const baseUrl = typeof data.baseUrl === "string" ? data.baseUrl.trim().replace(/\/$/, "") : "";
   const modelId = typeof data.modelId === "string" ? data.modelId.trim().slice(0, 120) : "";
   if (provider === "custom" && (!baseUrl || !/^https:\/\//i.test(baseUrl))) throw new Error("Custom provider needs an HTTPS Base URL.");
-  const sessionId = await session();
-  const keys = await readKeys(sessionId);
-  const requestedId = typeof data.id === "string" ? data.id : "";
+
   if (requestedId && !/^[a-f0-9]{24}$/.test(requestedId)) throw new Error("Invalid key selection.");
   if (requestedId) {
     const index = keys.findIndex((key) => key.id === requestedId);
