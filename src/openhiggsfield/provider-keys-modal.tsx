@@ -85,7 +85,7 @@ export function ProviderKeysModal({ onClose }: { onClose: () => void }) {
         </label>}
         <label className="ohf-field"><div className="ohf-field-label">Model ID (optional)</div>
           <input className="ohf-input" value={modelId} onChange={e => setModelId(e.target.value)} placeholder="Provider model identifier"/>
-          {provider === "pollinations" && <p className="ohf-keys-copy">Use both models: image=MODEL_ID;video=MODEL_ID. Example: image=openai;video=google/veo-3.1-fast. Availability and pricing depend on the selected model and your Pollinations account.</p>}
+          {provider === "pollinations" && <p className="ohf-keys-copy">Use both models: image=MODEL_ID;video=MODEL_ID. Copy exact image and video model IDs from the Pollinations live model catalog. Availability and pricing depend on your account.</p>}
         </label>
         {error && <div className="ohf-alert" role="alert"><span className="ohf-alert-text">{error}</span></div>}
         {message && <div className="ohf-alert" role="status"><span className="ohf-alert-text">{message}</span></div>}
