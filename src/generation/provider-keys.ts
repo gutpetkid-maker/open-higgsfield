@@ -58,8 +58,14 @@ function storageKey(sessionId: string) {
   return `ohf:provider-keys:${createHash("sha256").update(sessionId).digest("hex")}`;
 }
 
+function encryptionKey(sessionId: string) {
+  const secret = process.env.PROVIDER_KEYS_ENCRYPTION_SECRET;
+  if (!secret || secret.length < 32) throw new Error("Add a random PROVIDER_KEYS_ENCRYPTION_SECRET (at least 32 characters) in Vercel Environment Variables.");
+  return createHash("sha256").update(`${secret}:${sessionId}`).digest();
+}
+
 function encrypt(value: SavedKey[], sessionId: string) {
-  const key = createHash("sha256").update(sessionId).digest();
+  const key = encryptionKey(sessionId);
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
@@ -72,7 +78,7 @@ function decrypt(value: string, sessionId: string): SavedKey[] {
     const iv = packed.subarray(0, 12);
     const tag = packed.subarray(12, 28);
     const body = packed.subarray(28);
-    const key = createHash("sha256").update(sessionId).digest();
+    const key = encryptionKey(sessionId);
     const decipher = createDecipheriv("aes-256-gcm", key, iv);
     decipher.setAuthTag(tag);
     const parsed = JSON.parse(Buffer.concat([decipher.update(body), decipher.final()]).toString("utf8")) as unknown;
