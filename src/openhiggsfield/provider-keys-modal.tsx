@@ -65,7 +65,7 @@ export function ProviderKeysModal({ onClose }: { onClose: () => void }) {
     <div className="ohf-dialog-panel ohf-keys-panel">
       <div className="ohf-keys-head">
         <div><div id="ohf-provider-title" className="ohf-keys-title">API Key Manager</div>
-        <p className="ohf-keys-copy">Manage multiple provider keys. Secrets are encrypted before storage and never shown again.</p></div>
+        <p className="ohf-keys-copy">Manage multiple provider keys. Secrets are encrypted before storage and never shown again. Generation currently supports Pollinations; other providers can be saved and tested but need their generation adapters.</p></div>
         <button type="button" className="ohf-icon-btn" aria-label="Close" onClick={onClose}><CloseIcon size={13}/></button>
       </div>
       <form className="ohf-keys-form" onSubmit={(e) => void submit(e)}>
@@ -85,6 +85,7 @@ export function ProviderKeysModal({ onClose }: { onClose: () => void }) {
         </label>}
         <label className="ohf-field"><div className="ohf-field-label">Model ID (optional)</div>
           <input className="ohf-input" value={modelId} onChange={e => setModelId(e.target.value)} placeholder="Provider model identifier"/>
+          {provider === "pollinations" && <p className="ohf-keys-copy">Use both models: image=MODEL_ID;video=MODEL_ID. Example: image=openai;video=google/veo-3.1-fast. Availability and pricing depend on the selected model and your Pollinations account.</p>}
         </label>
         {error && <div className="ohf-alert" role="alert"><span className="ohf-alert-text">{error}</span></div>}
         {message && <div className="ohf-alert" role="status"><span className="ohf-alert-text">{message}</span></div>}
