@@ -1,0 +1,84 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { deleteProviderKey, listProviderKeys, PROVIDERS, saveProviderKey, testProviderKey } from "@/generation/provider-keys";
+import { CloseIcon } from "./icons";
+
+type KeyRow = Awaited<ReturnType<typeof listProviderKeys>>[number];
+
+export function ProviderKeysModal({ onClose }: { onClose: () => void }) {
+  const [keys, setKeys] = useState<KeyRow[]>([]);
+  const [provider, setProvider] = useState("gemini");
+  const [label, setLabel] = useState("My key");
+  const [apiKey, setApiKey] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [modelId, setModelId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function refresh() {
+    try { setKeys(await listProviderKeys()); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not load saved keys."); }
+  }
+  useEffect(() => { void refresh(); }, []);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try {
+      await saveProviderKey({ provider, label, apiKey, baseUrl, modelId });
+      setApiKey(""); setMessage("API key saved securely."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save key."); }
+    finally { setBusy(false); }
+  }
+  async function remove(id: string) {
+    setBusy(true); setError(""); setMessage("");
+    try { await deleteProviderKey(id); setMessage("Key deleted."); await refresh(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not delete key."); }
+    finally { setBusy(false); }
+  }
+  async function test(id: string) {
+    setBusy(true); setError(""); setMessage("");
+    try { const result = await testProviderKey(id); setMessage(result.message); }
+    catch (e) { setError(e instanceof Error ? e.message : "Key test failed."); }
+    finally { setBusy(false); }
+  }
+
+  return <dialog className="ohf-provider-dialog" open aria-labelledby="ohf-provider-title">
+    <div className="ohf-dialog-panel ohf-keys-panel">
+      <div className="ohf-keys-head">
+        <div><div id="ohf-provider-title" className="ohf-keys-title">API Key Manager</div>
+        <p className="ohf-keys-copy">Save and manage keys for different AI providers. Keys are encrypted before storage.</p></div>
+        <button type="button" className="ohf-icon-btn" aria-label="Close" onClick={onClose}><CloseIcon size={13}/></button>
+      </div>
+      <form className="ohf-keys-form" onSubmit={(e) => void submit(e)}>
+        <label className="ohf-field"><div className="ohf-field-label">Provider</div>
+          <select className="ohf-input" value={provider} onChange={e => setProvider(e.target.value)}>
+            {PROVIDERS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+          </select>
+        </label>
+        <label className="ohf-field"><div className="ohf-field-label">Key label</div>
+          <input className="ohf-input" value={label} onChange={e => setLabel(e.target.value)} placeholder="Personal Gemini key"/>
+        </label>
+        <label className="ohf-field"><div className="ohf-field-label">API key</div>
+          <input className="ohf-input ohf-input--mono" type="password" autoComplete="new-password" value={apiKey} onChange={e => setApiKey(e.target.value)} required/>
+        </label>
+        {provider === "custom" && <label className="ohf-field"><div className="ohf-field-label">HTTPS Base URL</div>
+          <input className="ohf-input" value={baseUrl} onChange={e => setBaseUrl(e.target.value)} placeholder="https://api.example.com"/>
+        </label>}
+        <label className="ohf-field"><div className="ohf-field-label">Model ID (optional)</div>
+          <input className="ohf-input" value={modelId} onChange={e => setModelId(e.target.value)} placeholder="Provider model identifier"/>
+        </label>
+        {error && <div className="ohf-alert" role="alert"><span className="ohf-alert-text">{error}</span></div>}
+        {message && <div className="ohf-alert" role="status"><span className="ohf-alert-text">{message}</span></div>}
+        <div className="ohf-keys-actions"><button className="ohf-keys-save" type="submit" disabled={busy || !apiKey.trim()}>{busy ? "Please wait…" : "Save API key"}</button></div>
+      </form>
+      <div className="ohf-provider-list"><div className="ohf-field-label">Saved keys ({keys.length})</div>
+        {keys.length === 0 ? <p className="ohf-keys-copy">No provider keys saved yet.</p> : keys.map(k => <div className="ohf-provider-row" key={k.id}>
+          <div><strong>{PROVIDERS.find(p => p.id === k.provider)?.label ?? k.provider}</strong><div className="ohf-keys-copy">{k.label} · {k.maskedKey}</div></div>
+          <div className="ohf-provider-actions"><button type="button" className="ohf-btn-quiet" disabled={busy} onClick={() => void test(k.id)}>Test</button><button type="button" className="ohf-btn-quiet" disabled={busy} onClick={() => void remove(k.id)}>Delete</button></div>
+        </div>)}
+      </div>
+    </div>
+  </dialog>;
+}
