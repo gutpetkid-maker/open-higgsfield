@@ -34,7 +34,9 @@ export async function hasPlatformCredentials() {
 }
 
 export async function hasAnyGenerationCredentials() {
-  return (await readStoredCredentials()) !== null || (await getDefaultProviderKey()) !== null;
+  if ((await readStoredCredentials()) !== null) return true;
+  try { return (await getDefaultProviderKey()) !== null; }
+  catch { return false; }
 }
 
 export async function submitGeneration(plane: GenerationPlane) {
