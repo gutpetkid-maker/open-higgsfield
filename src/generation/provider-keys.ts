@@ -164,13 +164,16 @@ export async function testProviderKey(id: string) {
     if (!response.ok) throw new Error(`Provider returned HTTP ${response.status}. Check the key and provider quota.`);
     return { ok: true, message: "Gemini API key accepted." };
   }
-  if (key.provider === "openai" || key.provider === "groq" || key.provider === "openrouter" || key.provider === "deepseek" || key.provider === "together") {
+  if (key.provider === "openai" || key.provider === "groq" || key.provider === "openrouter" || key.provider === "deepseek" || key.provider === "together" || key.provider === "agnes" || key.provider === "zhipu" || key.provider === "pollinations") {
     const defaults: Record<string, string> = {
       openai: "https://api.openai.com/v1",
       groq: "https://api.groq.com/openai/v1",
       openrouter: "https://openrouter.ai/api/v1",
       deepseek: "https://api.deepseek.com",
       together: "https://api.together.xyz/v1",
+      agnes: "https://apihub.agnes-ai.com/v1",
+      zhipu: "https://open.bigmodel.cn/api/paas/v4",
+      pollinations: "https://gen.pollinations.ai/v1",
     };
     const response = await fetch(`${key.baseUrl || defaults[key.provider]}/models`, {
       headers: { Authorization: `Bearer ${key.apiKey}` },
