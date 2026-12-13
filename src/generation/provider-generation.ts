@@ -1,4 +1,5 @@
 import { getDefaultProviderKey } from "./provider-keys";
+import { getModel } from "./catalog";
 import type { GenerationPlane } from "./catalog/types";
 import type { GenerationStatus, QueuedGeneration } from "./platform";
 
@@ -45,8 +46,9 @@ export async function submitWithDefaultProvider(plane: GenerationPlane): Promise
     throw new Error("Add a Pollinations model ID in Providers first. Example image model: openai; video model: google/veo-3.1-fast.");
   }
   const prompt = plane.prompt.text.trim();
+  const surface = getModel(plane.model).surface;
   const params = new URLSearchParams({ model: key.modelId });
-  if (plane.surface === "video") {
+  if (surface === "video") {
     const duration = Number(plane.settings.duration ?? 5);
     params.set("duration", String(Number.isFinite(duration) ? Math.min(15, Math.max(1, duration)) : 5));
   } else {
@@ -54,7 +56,7 @@ export async function submitWithDefaultProvider(plane: GenerationPlane): Promise
     params.set("width", String(size.width));
     params.set("height", String(size.height));
   }
-  const path = `/${plane.surface}/${encodeURIComponent(prompt)}?${params.toString()}`;
+  const path = `/${surface}/${encodeURIComponent(prompt)}?${params.toString()}`;
   const { data } = await pollinationsRequest(path, key.apiKey, {
     method: "GET",
     headers: { Prefer: "respond-async" },
@@ -63,7 +65,7 @@ export async function submitWithDefaultProvider(plane: GenerationPlane): Promise
   if (!jobId) {
     throw new Error("Pollinations did not return an async job ID. Try again or check the provider's current API response.");
   }
-  const requestId = `${PREFIX}${plane.surface}:${jobId}`;
+  const requestId = `${PREFIX}${surface}:${jobId}`;
   return { status: "queued", requestId, statusUrl: "", cancelUrl: "" };
 }
 
