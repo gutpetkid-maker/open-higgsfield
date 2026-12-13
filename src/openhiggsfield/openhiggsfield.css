@@ -3734,3 +3734,35 @@ a.ohf-btn-solid {
     display: none;
   }
 }
+
+
+.ohf-provider-dialog[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  width: min(620px, calc(100vw - 28px));
+  max-height: min(88dvh, 900px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: var(--tx);
+  background: var(--s1);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  box-shadow: var(--shadow-3);
+}
+.ohf-provider-dialog[open]::backdrop { background: rgba(0,0,0,.78); }
+.ohf-provider-dialog .ohf-dialog-panel { width: 100%; max-height: none; overflow: visible; }
+.ohf-provider-dialog .ohf-keys-form { display: grid; gap: 12px; }
+.ohf-provider-dialog .ohf-field { display: grid; gap: 6px; }
+.ohf-provider-dialog .ohf-input { width: 100%; min-height: 42px; }
+.ohf-provider-list { display: grid; gap: 10px; margin-top: 22px; }
+.ohf-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--line-2); border-radius: 10px; }
+.ohf-provider-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.ohf-provider-row strong { font-size: 13px; }
+@media (max-width: 520px) {
+  .ohf-provider-dialog[open] { width: calc(100vw - 20px); max-height: 92dvh; }
+  .ohf-provider-row { align-items: flex-start; flex-direction: column; }
+}
